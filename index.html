@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Effet Waouh — Retrouver mon message</title>
+<style>
+  :root{--cream:#FDF7EE;--ink:#2B2633;--coral:#FF5A5F;--soft:#FFE3DC;--grey:#6E6577}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+  body{background:var(--cream);min-height:100vh;display:flex;justify-content:center;align-items:flex-start;padding:40px 16px}
+  .wrap{width:420px;max-width:100%;text-align:center}
+  .brand{letter-spacing:.35em;font-weight:800;color:var(--coral);font-size:13px}
+  h1{font-family:Georgia,serif;font-size:27px;color:var(--ink);margin:16px 0 8px}
+  .sub{color:var(--grey);font-size:15px;line-height:1.5}
+  .card{margin:20px 0;background:#fff;border-radius:22px;padding:24px;box-shadow:0 4px 18px rgba(43,38,51,.07)}
+  input{width:100%;padding:14px;border:2px solid var(--soft);border-radius:12px;font-size:19px;
+        text-align:center;letter-spacing:.25em;text-transform:uppercase;color:var(--ink)}
+  button{margin-top:14px;width:100%;padding:14px;border:none;border-radius:12px;background:var(--coral);
+         color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+  .err{color:var(--coral);font-size:14px;margin-top:10px;min-height:20px}
+  .foot{color:#B4A9BE;font-size:12px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">EFFET WAOUH</div>
+  <h1>Retrouver mon message</h1>
+  <p class="sub">Ton QR code est abîmé ? Saisis le <strong>code de secours</strong><br>
+  imprimé juste en dessous sur ton cadeau (format : WAOUH-1234).</p>
+  <div class="card">
+    <input id="code" placeholder="WAOUH-____" maxlength="10" autocomplete="off">
+    <button id="go">Ouvrir mon message</button>
+    <p class="err" id="err"></p>
+  </div>
+  <p class="foot">Si la page de ton code n'existe pas encore, c'est que ton message<br>
+  n'a pas encore été débloqué ou que le code est mal saisi.<br>
+  Effet Waouh — le cadeau qui parle.</p>
+</div>
+<script>
+  function go(){
+    const v = document.getElementById('code').value.trim().toUpperCase();
+    const m = v.match(/^(?:WAOUH-)?(\d{4})$/);
+    if (!m){ document.getElementById('err').textContent = 'Format attendu : WAOUH-1234 (4 chiffres).'; return; }
+    location.href = 'm/' + m[1] + '/';
+  }
+  document.getElementById('go').addEventListener('click', go);
+  document.getElementById('code').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+</script>
+</body>
+</html>

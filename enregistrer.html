@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Effet Waouh — Enregistre ton message</title>
+<style>
+  :root{--cream:#FDF7EE;--ink:#2B2633;--coral:#FF5A5F;--gold:#E8A420;--soft:#FFE3DC;--grey:#6E6577;--ok:#2E9E6B}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+  body{background:var(--cream);min-height:100vh;display:flex;justify-content:center;padding:28px 16px}
+  .wrap{width:440px;max-width:100%}
+  .head{text-align:center}
+  .brand{letter-spacing:.35em;font-weight:800;color:var(--coral);font-size:13px}
+  h1{font-family:Georgia,serif;font-size:27px;color:var(--ink);margin:14px 0 8px;line-height:1.25}
+  h2{font-family:Georgia,serif;font-size:20px;color:var(--ink);margin-bottom:8px}
+  .sub{color:var(--grey);font-size:15px;line-height:1.5}
+  .card{margin:16px 0;background:#fff;border-radius:22px;padding:22px;box-shadow:0 4px 18px rgba(43,38,51,.07)}
+  .step{display:inline-block;background:var(--soft);color:var(--coral);font-weight:800;font-size:12px;
+        border-radius:999px;padding:4px 12px;letter-spacing:.08em;margin-bottom:10px}
+  .rec{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+  .recbtn{width:92px;height:92px;border-radius:50%;border:none;background:var(--coral);color:#fff;
+          font-size:34px;cursor:pointer;box-shadow:0 6px 20px rgba(255,90,95,.4)}
+  .recbtn.on{background:var(--ink);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+  .timer{font-size:22px;font-weight:700;color:var(--ink)}
+  .timer small{color:var(--grey);font-weight:400;font-size:14px}
+  button.act{padding:13px 20px;border:none;border-radius:12px;background:var(--coral);color:#fff;
+             font-weight:700;cursor:pointer;font-size:15px;width:100%}
+  button.ghost{background:#fff;border:2px solid var(--coral);color:var(--coral)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  textarea,input[type=text]{width:100%;padding:12px;border:2px solid var(--soft);border-radius:12px;
+             font-size:15px;font-family:inherit;color:var(--ink);background:#fff}
+  textarea{min-height:96px;resize:vertical}
+  .count{font-size:12px;color:#9A8FA3;text-align:right;margin-top:4px}
+  img.preview{width:100%;border-radius:14px;margin-top:10px}
+  .ok{background:#E7F6EF;border:1.5px solid var(--ok);color:#1E6B47;border-radius:14px;padding:14px;
+      font-size:14px;line-height:1.5}
+  .warn{background:#FFF4E0;border:1.5px solid var(--gold);color:#7A5410;border-radius:14px;padding:14px;
+      font-size:14px;line-height:1.5}
+  label.consent{display:flex;gap:10px;font-size:13.5px;color:var(--grey);line-height:1.5;cursor:pointer}
+  label.consent input{margin-top:3px;flex:none;width:18px;height:18px}
+  .foot{text-align:center;color:#B4A9BE;font-size:12px;line-height:1.6;padding:6px 10px 18px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand">EFFET WAOUH</div>
+    <h1>Enregistre ton message</h1>
+    <p class="sub">Commande <strong id="orderLabel"></strong> — code <strong id="codeLabel"></strong>.<br>
+    Ton produit ne sera fabriqué <strong>qu'après</strong> l'envoi de ce message :<br>prends ton temps, réécoute, recommence autant que tu veux.</p>
+  </div>
+
+  <!-- ÉTAPE 1 : LA VOIX -->
+  <div class="card">
+    <span class="step">ÉTAPE 1 — TA VOIX</span>
+    <h2>Dis-le avec ta voix (2 minutes max)</h2>
+    <label class="consent">
+      <input type="checkbox" id="consent">
+      <span>J'accepte que ma voix soit enregistrée et conservée par la boutique Effet Waouh
+      uniquement pour être écoutée par le destinataire de ce cadeau, pendant la durée annoncée
+      de 5 ans. La boutique n'écoute pas les messages. Je pourrai demander leur suppression
+      à tout moment (lien dans le message de confirmation de ma commande).</span>
+    </label>
+    <div class="rec">
+      <button class="recbtn" id="recBtn" disabled aria-label="Enregistrer">🎙️</button>
+      <div class="timer"><span id="timer">0:00</span> <small>/ 2:00</small></div>
+      <p class="sub" id="recHint">Coche l'accord ci-dessus, puis appuie sur le micro.</p>
+    </div>
+    <div id="afterRec" class="hidden">
+      <audio id="playback" controls style="width:100%"></audio>
+      <div class="row" style="margin-top:12px">
+        <button class="act ghost" id="redoBtn">↺ Recommencer</button>
+        <button class="act" id="dlBtn">⬇ Étape suivante : envoyer</button>
+      </div>
+      <div id="sendHelp" class="warn hidden" style="margin-top:12px">
+        <strong>Ton fichier audio vient d'être téléchargé</strong> (nom : <span id="fileName"></span>).<br>
+        Envoie-le nous <strong>dans la conversation Etsy de ta commande</strong> (bouton « Joindre »)
+        ou en réponse au message de la boutique, avec ton numéro de commande.
+        Dès réception, nous générons ton QR unique et lançons la fabrication.<br>
+        <strong>Sans ce fichier, rien n'est imprimé</strong> — et si tu ne l'envoies jamais,
+        tu es intégralement remboursé·e (voir la fiche produit).
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <p class="sub">Micro capricieux ? Tu peux aussi joindre un fichier audio déjà enregistré :</p>
+      <input type="file" id="fileInput" accept="audio/*" style="margin-top:8px">
+    </div>
+  </div>
+
+  <!-- ÉTAPE 2 : PHOTO + MOT -->
+  <div class="card">
+    <span class="step">ÉTAPE 2 — PHOTO &amp; MOT ÉCRIT (OPTIONNEL)</span>
+    <h2>Ajoute une photo et quelques mots</h2>
+    <p class="sub">Ils apparaîtront sur la page d'écoute, sous ta voix. Envoie-les avec le même
+    message Etsy que le fichier audio (la photo en pièce jointe, le mot écrit copié-collé).</p>
+    <input type="file" id="photoInput" accept="image/*" style="margin-top:12px">
+    <img class="preview hidden" id="photoPreview" alt="Aperçu de ta photo">
+    <textarea id="note" maxlength="300" placeholder="Écris ici le mot qui accompagnera ta voix…" style="margin-top:14px"></textarea>
+    <div class="count"><span id="noteCount">0</span>/300</div>
+  </div>
+
+  <div class="card">
+    <span class="step">RÉVÉLATION</span>
+    <h2 id="revealTitle">Révélation immédiate</h2>
+    <p class="sub" id="revealText">Dès le premier scan, ton destinataire entendra ton message.</p>
+  </div>
+
+  <p class="foot">Une question ? Réponds au message de la boutique dans ta commande Etsy.<br>
+  Effet Waouh — le cadeau qui parle.</p>
+</div>
+
+<script>
+/* CONFIGURATION DE LA COMMANDE — remplie par la boutique à l'envoi du lien.
+   URL type : enregistrer.html?c=WAOUH-2741&o=1234567890&r=jourj&d=2027-02-14          */
+const q = new URLSearchParams(location.search);
+const CODE  = q.get('c') || 'WAOUH-XXXX';
+const ORDER = q.get('o') || '—';
+const MODE  = q.get('r') || 'immediat';           // immediat | jourj | capsule
+const DATE  = q.get('d') || '';                    // date de révélation si jourj
+document.getElementById('codeLabel').textContent  = CODE;
+document.getElementById('orderLabel').textContent = ORDER;
+if (MODE === 'jourj'){
+  document.getElementById('revealTitle').textContent = 'Révélation programmée';
+  document.getElementById('revealText').textContent =
+    'Avant le ' + DATE + ', le scan n\'affichera qu\'un compte à rebours. Le jour J, ta voix se débloquera.';
+} else if (MODE === 'capsule'){
+  document.getElementById('revealTitle').textContent = 'Capsule d\'un an';
+  document.getElementById('revealText').textContent =
+    'Ton message restera scellé pendant 1 an jour pour jour après l\'enregistrement, puis se débloquera au scan.';
+}
+
+const MAXS = 120;
+let mediaRecorder = null, chunks = [], audioBlob = null, timerInt = null, seconds = 0;
+const recBtn = document.getElementById('recBtn'), timerEl = document.getElementById('timer'),
+      hint = document.getElementById('recHint');
+document.getElementById('consent').addEventListener('change', e => { recBtn.disabled = !e.target.checked; });
+
+function fmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function setAudio(blob){
+  audioBlob = blob;
+  document.getElementById('playback').src = URL.createObjectURL(blob);
+  document.getElementById('afterRec').classList.remove('hidden');
+  hint.textContent = 'Écoute-toi : si ça te plaît, passe à l\'envoi ; sinon, recommence.';
+}
+recBtn.addEventListener('click', async () => {
+  if (mediaRecorder && mediaRecorder.state === 'recording'){ mediaRecorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = []; seconds = 0; timerEl.textContent = '0:00';
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      clearInterval(timerInt); recBtn.classList.remove('on'); recBtn.textContent = '🎙️';
+      stream.getTracks().forEach(t => t.stop());
+      setAudio(new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' }));
+    };
+    mediaRecorder.start();
+    recBtn.classList.add('on'); recBtn.textContent = '⏹';
+    hint.textContent = 'Ça enregistre… appuie à nouveau pour arrêter.';
+    timerInt = setInterval(() => {
+      seconds++; timerEl.textContent = fmt(seconds);
+      if (seconds >= MAXS && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    }, 1000);
+  } catch(e){
+    hint.textContent = 'Micro refusé ou indisponible : utilise le dépôt de fichier ci-dessous.';
+  }
+});
+document.getElementById('redoBtn').addEventListener('click', () => {
+  document.getElementById('afterRec').classList.add('hidden');
+  document.getElementById('sendHelp').classList.add('hidden');
+  audioBlob = null; seconds = 0; timerEl.textContent = '0:00';
+  hint.textContent = 'Allez, on reprend : appuie sur le micro quand tu es prêt·e.';
+});
+document.getElementById('fileInput').addEventListener('change', e => {
+  if (e.target.files[0]) setAudio(e.target.files[0]);
+});
+document.getElementById('dlBtn').addEventListener('click', () => {
+  if (!audioBlob) return;
+  const name = 'message-' + CODE + '.webm';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(audioBlob); a.download = name; a.click();
+  document.getElementById('fileName').textContent = name;
+  document.getElementById('sendHelp').classList.remove('hidden');
+});
+const photoInput = document.getElementById('photoInput'), photoPreview = document.getElementById('photoPreview');
+photoInput.addEventListener('change', () => {
+  if (photoInput.files[0]){ photoPreview.src = URL.createObjectURL(photoInput.files[0]); photoPreview.classList.remove('hidden'); }
+});
+const note = document.getElementById('note');
+note.addEventListener('input', () => document.getElementById('noteCount').textContent = note.value.length);
+</script>
+</body>
+</html>
