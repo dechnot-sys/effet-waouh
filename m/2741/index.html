@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Effet Waouh — Un message t'attend</title>
+<style>
+  :root{--cream:#FDF7EE;--ink:#2B2633;--coral:#FF5A5F;--gold:#E8A420;--soft:#FFE3DC;--grey:#6E6577}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+  body{background:var(--cream);min-height:100vh;display:flex;justify-content:center;padding:28px 16px}
+  .wrap{width:420px;max-width:100%}
+  .head{text-align:center;padding:10px 0 4px}
+  .brand{letter-spacing:.35em;font-weight:800;color:var(--coral);font-size:13px}
+  h1{font-family:Georgia,'Times New Roman',serif;font-size:28px;color:var(--ink);margin:14px 0 8px;line-height:1.25}
+  .sub{color:var(--grey);font-size:15px;line-height:1.5}
+  .card{margin:18px 0;background:#fff;border-radius:22px;padding:22px;box-shadow:0 4px 18px rgba(43,38,51,.07)}
+  .from{font-size:13px;color:#9A8FA3;text-transform:uppercase;letter-spacing:.12em}
+  .name{font-family:Georgia,serif;font-size:22px;color:var(--ink);margin:4px 0 12px}
+  .photo{width:100%;border-radius:16px;display:block}
+  .player{display:flex;align-items:center;gap:14px;margin-top:16px}
+  .play{width:58px;height:58px;border-radius:50%;background:var(--coral);border:none;color:#fff;font-size:22px;cursor:pointer;flex:none}
+  .track{flex:1}
+  .bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+  .fill{height:100%;width:0%;background:var(--coral);border-radius:3px}
+  .time{font-size:12px;color:#9A8FA3;margin-top:6px}
+  .note{font-family:Georgia,serif;font-size:17px;line-height:1.55;color:var(--ink);margin-top:16px;white-space:pre-line}
+  .lock{text-align:center}
+  .lock .big{font-size:42px}
+  .count{display:flex;justify-content:center;gap:10px;margin:16px 0 8px}
+  .count div{background:var(--ink);color:#fff;border-radius:12px;padding:10px 0;width:66px}
+  .count b{display:block;font-size:22px}
+  .count span{font-size:11px;color:#CFC7D8}
+  .foot{padding:4px 10px 20px;text-align:center;color:#B4A9BE;font-size:12px;line-height:1.6}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="brand">EFFET WAOUH</div>
+  </div>
+
+  <!-- ÉTAT VERROUILLÉ (avant le jour J) -->
+  <div id="stateLock" class="hidden">
+    <div class="head">
+      <h1>Pas encore…</h1>
+      <p class="sub">Quelqu'un a enregistré un message pour toi.<br>Il s'ouvrira le jour choisi. Patience.</p>
+    </div>
+    <div class="card lock">
+      <div class="big">🔒</div>
+      <div class="count">
+        <div><b id="cdD">–</b><span>jours</span></div>
+        <div><b id="cdH">–</b><span>heures</span></div>
+        <div><b id="cdM">–</b><span>min</span></div>
+        <div><b id="cdS">–</b><span>sec</span></div>
+      </div>
+      <p class="sub">Ouverture : <strong id="unlockLabel"></strong></p>
+    </div>
+    <p class="foot">Garde précieusement ton cadeau : le même QR code<br>débloquera le message le jour venu.</p>
+  </div>
+
+  <!-- ÉTAT OUVERT (jour J ou révélation immédiate) -->
+  <div id="stateOpen" class="hidden">
+    <div class="head">
+      <h1 id="openTitle">Un message pour toi</h1>
+      <p class="sub">Appuie sur lecture, monte le son,<br>et écoute jusqu'au bout.</p>
+    </div>
+    <div class="card">
+      <div class="from">Un message de</div>
+      <div class="name" id="senderName"></div>
+      <img class="photo hidden" id="photo" alt="Photo jointe au message">
+      <div class="player" id="playerBlock">
+        <button class="play" id="playBtn" aria-label="Lire le message vocal">▶</button>
+        <div class="track">
+          <div class="bar"><div class="fill" id="fill"></div></div>
+          <div class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span> — message vocal</div>
+        </div>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
+      <p class="note" id="noteText"></p>
+    </div>
+    <p class="foot">Ce message reste accessible ici jusqu'au <span id="expiryLabel"></span>.<br>Effet Waouh — le cadeau qui parle.</p>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIGURATION DE LA COMMANDE — remplie par la boutique à la génération
+   de la page (une page par commande, dossier m/<numéro>/).
+   ===================================================================== */
+const CONFIG = {
+  code: "WAOUH-2741",                 // code court imprimé sous le QR
+  senderName: "Camille",              // prénom de l'expéditeur
+  unlockAt: null,                     // null = immédiat ; sinon ISO, ex. "2027-02-14T09:00:00+01:00"
+  expiryDate: "31 décembre 2031",     // fin de la durée de conservation annoncée (5 ans)
+  title: "C'est le jour J !"          // titre affiché à l'ouverture ("" = titre par défaut)
+};
+
+/* =====================================================================
+   DONNÉES DU MESSAGE — remplies à la génération.
+   ⚠️ VERROU JOUR J (vague 1) : pour une révélation programmée ou une
+   capsule, la page PUBLIÉE avant le jour J ne doit contenir QUE le bloc
+   CONFIG ci-dessus (unlockAt renseigné) et un bloc MESSAGE vide.
+   Le bloc complet n'est publié qu'au jour J (voir README-HEBERGEMENT.md §4).
+   Le contrôle de date ci-dessous n'est qu'un second rideau d'affichage.
+   ===================================================================== */
+const MESSAGE = {
+  audioFile: "message.webm",          // fichier audio placé dans le même dossier
+  photoFile: "",                        // démo : pas de photo (fichier absent du dépôt)
+  note: "Je voulais te le dire de vive voix plutôt que par texto.\nMerci d'être là, toujours."
+};
+
+(function(){
+  const lockEl = document.getElementById('stateLock');
+  const openEl = document.getElementById('stateOpen');
+  const unlockTime = CONFIG.unlockAt ? new Date(CONFIG.unlockAt).getTime() : 0;
+  const fmt = t => new Date(t).toLocaleDateString('fr-FR',
+    {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function tick(){
+    const left = unlockTime - Date.now();
+    if (left <= 0){ showOpen(); return; }
+    const s = Math.floor(left/1000);
+    document.getElementById('cdD').textContent = Math.floor(s/86400);
+    document.getElementById('cdH').textContent = pad(Math.floor(s%86400/3600));
+    document.getElementById('cdM').textContent = pad(Math.floor(s%3600/60));
+    document.getElementById('cdS').textContent = pad(s%60);
+    setTimeout(tick, 1000);
+  }
+  function showOpen(){
+    lockEl.classList.add('hidden');
+    openEl.classList.remove('hidden');
+    if (CONFIG.title) document.getElementById('openTitle').textContent = CONFIG.title;
+    document.getElementById('senderName').textContent = CONFIG.senderName;
+    document.getElementById('expiryLabel').textContent = CONFIG.expiryDate;
+    document.getElementById('noteText').textContent = MESSAGE.note || "";
+    const audio = document.getElementById('audio');
+    if (MESSAGE.audioFile){
+      audio.src = MESSAGE.audioFile;
+      const btn = document.getElementById('playBtn'), fill = document.getElementById('fill'),
+            cur = document.getElementById('cur'), dur = document.getElementById('dur');
+      const f = x => Math.floor(x/60) + ':' + pad(Math.floor(x%60));
+      btn.addEventListener('click', ()=>{ audio.paused ? audio.play() : audio.pause(); });
+      audio.addEventListener('play', ()=> btn.textContent = '⏸');
+      audio.addEventListener('pause', ()=> btn.textContent = '▶');
+      audio.addEventListener('loadedmetadata', ()=> dur.textContent = f(audio.duration));
+      audio.addEventListener('timeupdate', ()=>{
+        if (audio.duration){ fill.style.width = (audio.currentTime/audio.duration*100)+'%'; cur.textContent = f(audio.currentTime); }
+      });
+      audio.addEventListener('ended', ()=> btn.textContent = '▶');
+    } else {
+      document.getElementById('playerBlock').classList.add('hidden');
+    }
+    if (MESSAGE.photoFile){
+      const ph = document.getElementById('photo');
+      ph.src = MESSAGE.photoFile; ph.classList.remove('hidden');
+    }
+  }
+
+  if (unlockTime && Date.now() < unlockTime){
+    document.getElementById('unlockLabel').textContent = fmt(unlockTime);
+    lockEl.classList.remove('hidden');
+    tick();
+  } else {
+    showOpen();
+  }
+})();
+</script>
+</body>
+</html>
