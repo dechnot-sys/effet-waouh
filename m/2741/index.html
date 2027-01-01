@@ -4,82 +4,171 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Effet Waouh — Un message t'attend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--cream:#FDF7EE;--ink:#2B2633;--coral:#FF5A5F;--gold:#E8A420;--soft:#FFE3DC;--grey:#6E6577}
-  *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
-  body{background:var(--cream);min-height:100vh;display:flex;justify-content:center;padding:28px 16px}
-  .wrap{width:420px;max-width:100%}
-  .head{text-align:center;padding:10px 0 4px}
-  .brand{letter-spacing:.35em;font-weight:800;color:var(--coral);font-size:13px}
-  h1{font-family:Georgia,'Times New Roman',serif;font-size:28px;color:var(--ink);margin:14px 0 8px;line-height:1.25}
-  .sub{color:var(--grey);font-size:15px;line-height:1.5}
-  .card{margin:18px 0;background:#fff;border-radius:22px;padding:22px;box-shadow:0 4px 18px rgba(43,38,51,.07)}
-  .from{font-size:13px;color:#9A8FA3;text-transform:uppercase;letter-spacing:.12em}
-  .name{font-family:Georgia,serif;font-size:22px;color:var(--ink);margin:4px 0 12px}
-  .photo{width:100%;border-radius:16px;display:block}
-  .player{display:flex;align-items:center;gap:14px;margin-top:16px}
-  .play{width:58px;height:58px;border-radius:50%;background:var(--coral);border:none;color:#fff;font-size:22px;cursor:pointer;flex:none}
-  .track{flex:1}
-  .bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
-  .fill{height:100%;width:0%;background:var(--coral);border-radius:3px}
-  .time{font-size:12px;color:#9A8FA3;margin-top:6px}
-  .note{font-family:Georgia,serif;font-size:17px;line-height:1.55;color:var(--ink);margin-top:16px;white-space:pre-line}
+  :root{
+    --cream:#FDF7EE; --paper:#FFFDF8; --ink:#2B2633; --coral:#FF5A5F; --coral-deep:#E8443A;
+    --gold:#E8A420; --gold-deep:#B97F14; --soft:#FFE3DC; --grey:#6E6577; --line:rgba(185,127,20,.28)
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Nunito Sans',-apple-system,'Segoe UI',Roboto,sans-serif;
+    color:var(--ink); min-height:100vh; display:flex; justify-content:center;
+    padding:34px 16px 26px;
+    background:
+      radial-gradient(620px 340px at 50% -80px, rgba(232,164,32,.20), rgba(232,164,32,0) 70%),
+      radial-gradient(700px 420px at 50% 115%, rgba(255,90,95,.13), rgba(255,90,95,0) 70%),
+      linear-gradient(180deg,#FDF8EF 0%, var(--cream) 45%, #FBEEDD 100%);
+    background-color:var(--cream);
+  }
+  /* grain discret sur tout le fond */
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+  .wrap{width:430px;max-width:100%;position:relative;z-index:1}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .7s cubic-bezier(.22,.8,.32,1) both}
+  .rise2{animation:rise .7s .12s cubic-bezier(.22,.8,.32,1) both}
+  @media (prefers-reduced-motion: reduce){.rise,.rise2{animation:none}}
+
+  .head{text-align:center}
+  .brand{display:flex;align-items:center;justify-content:center;gap:12px;
+    letter-spacing:.38em;font-weight:800;color:var(--coral);font-size:12.5px;text-indent:.38em}
+  .brand::before,.brand::after{content:"";height:1px;width:44px;
+    background:linear-gradient(90deg,transparent,var(--gold));display:block}
+  .brand::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  h1{font-family:'Fraunces',Georgia,'Times New Roman',serif;font-weight:600;
+    font-size:33px;color:var(--ink);margin:16px 0 8px;line-height:1.22}
+  .sub{color:var(--grey);font-size:15.5px;line-height:1.55}
+
+  .card{
+    position:relative;margin:22px 0 18px;background:var(--paper);border-radius:26px;
+    padding:30px 26px 28px;border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(43,38,51,.05),0 12px 32px rgba(43,38,51,.09),0 32px 64px -24px rgba(185,127,20,.22);
+    overflow:hidden;
+  }
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,var(--coral),var(--gold) 55%,var(--coral))}
+  .from{font-size:12px;font-weight:800;color:var(--gold-deep);
+    text-transform:uppercase;letter-spacing:.22em;text-align:center}
+  .name{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:27px;
+    color:var(--ink);margin:6px 0 4px;text-align:center}
+  .name::after{content:"";display:block;width:52px;height:2px;border-radius:2px;
+    background:var(--gold);margin:12px auto 2px;opacity:.75}
+
+  .photo-frame{margin-top:16px;background:#fff;padding:9px 9px 26px;border-radius:14px;
+    border:1px solid rgba(43,38,51,.08);
+    box-shadow:0 10px 26px rgba(43,38,51,.14);transform:rotate(-.6deg)}
+  .photo{width:100%;border-radius:8px;display:block}
+
+  .player{display:flex;align-items:center;gap:16px;margin-top:22px}
+  .play{
+    width:74px;height:74px;border-radius:50%;border:none;color:#fff;cursor:pointer;flex:none;
+    font-size:26px;line-height:1;padding-left:4px;
+    background:linear-gradient(145deg,#FF6B6B,var(--coral) 45%,var(--coral-deep));
+    box-shadow:0 10px 24px rgba(255,90,95,.42),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 8px rgba(160,20,20,.25);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .play:hover{transform:scale(1.045)}
+  .play:active{transform:scale(.97)}
+  .play:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .track{flex:1;min-width:0}
+  .bar{height:9px;background:var(--soft);border-radius:99px;cursor:pointer;
+    box-shadow:inset 0 1px 3px rgba(43,38,51,.12);touch-action:manipulation}
+  .fill{height:100%;width:0%;border-radius:99px;position:relative;
+    background:linear-gradient(90deg,var(--coral),#FF7A5C)}
+  .fill::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);
+    width:15px;height:15px;border-radius:50%;background:#fff;
+    border:2.5px solid var(--coral);box-shadow:0 2px 6px rgba(43,38,51,.25)}
+  .time{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:12.5px;color:#9A8FA3;margin-top:8px;font-variant-numeric:tabular-nums}
+  .time .lbl{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+
+  .note{position:relative;font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:500;
+    font-size:18.5px;line-height:1.62;color:var(--ink);margin-top:24px;padding-top:20px;
+    border-top:1px dashed var(--line);white-space:pre-line}
+  .note::before{content:"“";position:absolute;top:-4px;left:-4px;
+    font-size:52px;line-height:1;color:var(--gold);font-style:normal;opacity:.85}
+
   .lock{text-align:center}
-  .lock .big{font-size:42px}
-  .count{display:flex;justify-content:center;gap:10px;margin:16px 0 8px}
-  .count div{background:var(--ink);color:#fff;border-radius:12px;padding:10px 0;width:66px}
-  .count b{display:block;font-size:22px}
-  .count span{font-size:11px;color:#CFC7D8}
-  .foot{padding:4px 10px 20px;text-align:center;color:#B4A9BE;font-size:12px;line-height:1.6}
+  .lock-badge{width:84px;height:84px;margin:4px auto 6px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 32% 28%, #FFF6E0, #FBE3B0);
+    border:1.5px solid var(--gold);
+    box-shadow:0 8px 22px rgba(185,127,20,.28), inset 0 1px 0 #fff}
+  .count{display:flex;justify-content:center;gap:9px;margin:20px 0 12px}
+  .count div{background:linear-gradient(180deg,#FFFDF8,#FBF1DE);border:1px solid var(--line);
+    border-radius:14px;padding:11px 0;width:70px;
+    box-shadow:0 4px 12px rgba(43,38,51,.07)}
+  .count b{display:block;font-family:'Fraunces',Georgia,serif;font-weight:600;
+    font-size:25px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .count span{font-size:10.5px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold-deep)}
+  .unlock-line{color:var(--grey);font-size:15px}
+  .unlock-line strong{color:var(--ink)}
+
+  .foot{padding:2px 12px 8px;text-align:center;color:#B4A9BE;font-size:12.5px;line-height:1.65}
+  .foot .rule{width:34px;height:1px;background:var(--gold);opacity:.6;margin:0 auto 10px}
   .hidden{display:none}
+  @media (max-width:380px){
+    h1{font-size:29px}.card{padding:26px 20px 24px}
+    .play{width:66px;height:66px}.count div{width:62px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="head">
+  <div class="head rise">
     <div class="brand">EFFET WAOUH</div>
   </div>
 
   <!-- ÉTAT VERROUILLÉ (avant le jour J) -->
   <div id="stateLock" class="hidden">
-    <div class="head">
+    <div class="head rise">
       <h1>Pas encore…</h1>
       <p class="sub">Quelqu'un a enregistré un message pour toi.<br>Il s'ouvrira le jour choisi. Patience.</p>
     </div>
-    <div class="card lock">
-      <div class="big">🔒</div>
+    <div class="card lock rise2">
+      <div class="lock-badge" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#B97F14" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.6" fill="#B97F14" stroke="none"/></svg>
+      </div>
       <div class="count">
         <div><b id="cdD">–</b><span>jours</span></div>
         <div><b id="cdH">–</b><span>heures</span></div>
         <div><b id="cdM">–</b><span>min</span></div>
         <div><b id="cdS">–</b><span>sec</span></div>
       </div>
-      <p class="sub">Ouverture : <strong id="unlockLabel"></strong></p>
+      <p class="unlock-line">Ouverture : <strong id="unlockLabel"></strong></p>
     </div>
-    <p class="foot">Garde précieusement ton cadeau : le même QR code<br>débloquera le message le jour venu.</p>
+    <p class="foot"><span class="rule" style="display:block"></span>Garde précieusement ton cadeau : le même QR code<br>débloquera le message le jour venu.</p>
   </div>
 
   <!-- ÉTAT OUVERT (jour J ou révélation immédiate) -->
   <div id="stateOpen" class="hidden">
-    <div class="head">
+    <div class="head rise">
       <h1 id="openTitle">Un message pour toi</h1>
       <p class="sub">Appuie sur lecture, monte le son,<br>et écoute jusqu'au bout.</p>
     </div>
-    <div class="card">
+    <div class="card rise2">
       <div class="from">Un message de</div>
       <div class="name" id="senderName"></div>
-      <img class="photo hidden" id="photo" alt="Photo jointe au message">
+      <div class="photo-frame hidden" id="photoFrame">
+        <img class="photo" id="photo" alt="Photo jointe au message">
+      </div>
       <div class="player" id="playerBlock">
         <button class="play" id="playBtn" aria-label="Lire le message vocal">▶</button>
         <div class="track">
-          <div class="bar"><div class="fill" id="fill"></div></div>
-          <div class="time"><span id="cur">0:00</span> / <span id="dur">0:00</span> — message vocal</div>
+          <div class="bar" id="seekBar"><div class="fill" id="fill"></div></div>
+          <div class="time"><span><span id="cur">0:00</span> / <span id="dur">0:00</span></span><span class="lbl">Message vocal</span></div>
         </div>
       </div>
       <audio id="audio" preload="metadata"></audio>
       <p class="note" id="noteText"></p>
     </div>
-    <p class="foot">Ce message reste accessible ici jusqu'au <span id="expiryLabel"></span>.<br>Effet Waouh — le cadeau qui parle.</p>
+    <p class="foot"><span class="rule" style="display:block"></span>Ce message reste accessible ici jusqu'au <span id="expiryLabel"></span>.<br>Effet Waouh — le cadeau qui parle.</p>
   </div>
 </div>
 
@@ -149,12 +238,21 @@ const MESSAGE = {
         if (audio.duration){ fill.style.width = (audio.currentTime/audio.duration*100)+'%'; cur.textContent = f(audio.currentTime); }
       });
       audio.addEventListener('ended', ()=> btn.textContent = '▶');
+      /* v2 : barre de progression cliquable (navigation dans le message) —
+         ajout purement ergonomique, la logique de verrouillage est inchangée. */
+      const bar = document.getElementById('seekBar');
+      bar.addEventListener('click', e=>{
+        if (!audio.duration) return;
+        const r = bar.getBoundingClientRect();
+        audio.currentTime = Math.min(0.999, Math.max(0, (e.clientX - r.left)/r.width)) * audio.duration;
+      });
     } else {
       document.getElementById('playerBlock').classList.add('hidden');
     }
     if (MESSAGE.photoFile){
       const ph = document.getElementById('photo');
-      ph.src = MESSAGE.photoFile; ph.classList.remove('hidden');
+      ph.src = MESSAGE.photoFile;
+      document.getElementById('photoFrame').classList.remove('hidden');
     }
   }
 
